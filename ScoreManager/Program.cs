@@ -3,8 +3,10 @@ using System.IO;
 
 namespace ScoreManager {
     internal class Program {
+        #region フィールド・定数
         private const string C_DefaultLoadScoresFileName = "scores.csv";
         private const string C_DefaultExportScoresFileName = "output_scores.csv";
+        #endregion
 
         static void Main(string[] args) {
             var wScoreManager = new ScoreManager();
