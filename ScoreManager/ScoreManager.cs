@@ -17,7 +17,7 @@ namespace ScoreManager {
         private const string C_RegexPatternOfSubject = @"^[\p{IsHiragana}\p{IsKatakana}\p{IsCJKUnifiedIdeographs}]+$";
         private const string C_RegexPatternOfScoreText = @"^(100|[1-9]?[0-9])$";
 
-        private const int C_PassingScoreBorder = 60;
+        private const int C_PassingScore = 60;
 
         private static readonly Encoding C_EncodingShiftJIS = Encoding.GetEncoding("shift_jis");
         #endregion
@@ -102,14 +102,39 @@ namespace ScoreManager {
                 Console.WriteLine("合格を判定する成績がありません。");
                 return;
             }
-            List<StudentScore> wPassingScores = GetPassingScores();
+            List<StudentScore> wPassingScores = GetAboveBorderScores(C_PassingScore);
             int wPassingStudentCount = wPassingScores.Select(x => x.Name).Distinct().Count();
             if (wPassingStudentCount == 0) {
                 Console.WriteLine("合格点以上の成績はありません。");
                 return;
             }
-            Console.WriteLine($"合格者 {wPassingStudentCount} 人");
+            Console.WriteLine($"合格者: {wPassingStudentCount} 人");
             DisplayScores(wPassingScores);
+        }
+
+        /// <summary>
+        /// 指定点数以上の成績一覧を表示する
+        /// </summary>
+        /// <param name="vBorderText">指定点数の文字列</param>
+        public void DisplayAboveBorderScores(string vBorderText) {
+            if (FStudentScores.Count == 0) {
+                Console.WriteLine("判定する成績がありません。");
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(vBorderText) || !Regex.IsMatch(vBorderText, C_RegexPatternOfScoreText)) {
+                Console.WriteLine("点数が不正です。");
+                Console.WriteLine("0～100の半角整数で入力してください。");
+                return;
+            }
+            int wBorder = int.Parse(vBorderText);
+            List<StudentScore> wAboveBorderScores = GetAboveBorderScores(wBorder);
+            int wAboveBorderStudentCount = wAboveBorderScores.Select(x => x.Name).Distinct().Count();
+            if (wAboveBorderStudentCount == 0) {
+                Console.WriteLine($"{wBorder} 点以上の成績はありません。");
+                return;
+            }
+            Console.WriteLine($"{wBorder} 点以上の生徒: {wAboveBorderStudentCount} 人");
+            DisplayScores(wAboveBorderScores);
         }
 
         /// <summary>
@@ -275,11 +300,12 @@ namespace ScoreManager {
         }
 
         /// <summary>
-        /// 合格点以上の成績を取得する
+        /// 指定点数以上の成績を取得する
         /// </summary>
-        /// <returns>合格点以上の成績リスト</returns>
-        private List<StudentScore> GetPassingScores()
-            => FStudentScores.Where(x => x.Score >= C_PassingScoreBorder).ToList();
+        /// <param name="vBorderScore">指定点数</param>
+        /// <returns>指定点数以上の成績リスト</returns>
+        private List<StudentScore> GetAboveBorderScores(int vBorderScore)
+            => FStudentScores.Where(x => x.Score >= vBorderScore).ToList();
 
         /// <summary>
         /// 科目名でフィルタをかけた成績を取得する
